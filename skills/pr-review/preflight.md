@@ -6,7 +6,7 @@ Exit code 3 / `ci_pending`: CI did not finish within the wait. Re-run the same c
 
 After your own push, add `--head <pushed sha>` (full SHA): GitHub can report the old head for a few seconds, which would pair the old commit's CI with the new diff. Exit code 4 (`head_mismatch`/`head_moved`): run again with the current head; twice in a row: report it.
 
-Windows: `bash` must be Git Bash. Where bare `bash` is WSL (`C:\Windows\System32\bash.exe`, typical from PowerShell/Codex), call `& 'C:/Program Files/Git/bin/bash.exe' <script> ...`.
+Windows: `bash` must be Git Bash. Where bare `bash` is WSL (`C:\Windows\System32\bash.exe`, typical from PowerShell/Codex), call `& 'C:/Program Files/Git/bin/bash.exe' <script> ...`. In PowerShell, `$NAME` environment variables in this skill are `$env:NAME`. PowerShell 5.1 has no `&&`: put a gated `check && commit && push` chain in a scratch `.sh` file and run it with Git Bash; never swap `&&` for `;`.
 
 ## 1. Identity, state, draft, bot
 - `own_pr=true`: never `APPROVE`/`REQUEST_CHANGES`; use `COMMENT` (also when the operator can't be resolved).
