@@ -4,16 +4,20 @@ One call does it all: `bash <skill-dir>/scripts/pr-context.sh <owner/repo> <n> -
 
 Exit code 3 / `ci_pending`: CI did not finish within the wait. Re-run the same command to keep waiting, up to 30 minutes total; then ask the operator (keep waiting / review now / stop). If no operator can answer (non-interactive): stop and report "CI did not finish". "Review now" from the operator: re-run with `--now` (no `--wait`) and state "CI incomplete" in the summary.
 
+After your own push, add `--head <pushed sha>` (full SHA): GitHub can report the old head for a few seconds, which would pair the old commit's CI with the new diff. Exit code 4 (`head_mismatch`/`head_moved`): run again with the current head; twice in a row: report it.
+
+Windows: `bash` must be Git Bash. Where bare `bash` is WSL (`C:\Windows\System32\bash.exe`, typical from PowerShell/Codex), call `& 'C:/Program Files/Git/bin/bash.exe' <script> ...`. In PowerShell, `$NAME` environment variables in this skill are `$env:NAME`. PowerShell 5.1 has no `&&`: put a gated `check && commit && push` chain in a scratch `.sh` file and run it with Git Bash; never swap `&&` for `;`.
+
 ## 1. Identity, state, draft, bot
 - `own_pr=true`: never `APPROVE`/`REQUEST_CHANGES`; use `COMMENT` (also when the operator can't be resolved).
-- `state` not `OPEN`: report and stop. `draft=true`: ask the operator first (auto mode: don't review until told). `is_bot=true`: review normally, never expect replies.
+- `state` not `OPEN`: report and stop. `draft=true`: ask the operator first (auto mode: don't review until told), unless they already asked for this draft to be reviewed. `is_bot=true`: review normally, never expect replies.
 
 ## 2. CI gate
 `ci_status` is `none | pending | fail | pass` from the **unfiltered** check list. (Never use `--required` alone to decide: with no required checks it says "no required checks" while optional ones still run; use it only for approval gating.)
 - `none`: no CI; note it in the summary. `pass`: proceed.
 - `fail`: proceed and use failures as evidence: find the run with `gh run list -R <repo> --commit <head> --json databaseId,name,conclusion`, then `gh run view <run-id> -R <repo> --log-failed | tail -80`. Failure tied to a changed line: a finding citing the log. Unrelated (infra, flaky, untouched code): summary only.
 - Never `APPROVE` while a required check is red or pending. `cancel`/`skipping` count as finished.
-- Re-run the gate on every new head SHA (watch loop, after each autofix push): same script, same flags.
+- Re-run the gate on every new head SHA (watch loop, after each autofix push): same script, same flags plus `--head <new sha>`.
 
 ## 3. Size and chunking
 `reviewable_lines` <= 800: review the whole diff. Larger: chunk.

@@ -13,7 +13,7 @@ esc() {
 }
 
 out="skills.json"
-printf '{\n  "repo": "Coop25/claude-skills",\n  "install_root": "~/.claude/skills",\n  "skills": [\n' > "$out"
+printf '{\n  "repo": "Coop25/claude-skills",\n  "install_roots": {"claude": "~/.claude/skills", "codex": "~/.codex/skills"},\n  "skills": [\n' > "$out"
 first=1
 for d in skills/*/; do
   name=$(basename "$d"); f="${d}SKILL.md"
