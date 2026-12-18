@@ -6,5 +6,12 @@ if [ ! -d "$dir/skills" ]; then
   echo "no skills dir: $dir/skills" >&2
   exit 1
 fi
-count=$(ls -- "$dir/skills" | wc -l)
+# Fail on an unreadable directory rather than reporting an empty glob as zero.
+ls -- "$dir/skills" >/dev/null
+count=0
+for file in "$dir"/skills/*/SKILL.md; do
+  if [ -f "$file" ]; then
+    count=$((count + 1))
+  fi
+done
 echo "skills: $count"
