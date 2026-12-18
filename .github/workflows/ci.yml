@@ -1,0 +1,23 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [master]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Shell syntax
+        run: find tools skills -name '*.sh' -print0 | xargs -0 -n1 bash -n
+      - name: pr-context.sh tests
+        run: bash tools/test-pr-context.sh
+      - name: skills.json is up to date
+        run: |
+          bash tools/build-index.sh
+          git diff --exit-code -- skills.json || { echo "::error::skills.json is stale. Run: bash tools/build-index.sh"; exit 1; }
